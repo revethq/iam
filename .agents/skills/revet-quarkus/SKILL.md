@@ -11,10 +11,10 @@ Standards and patterns for Revet Quarkus/Kotlin multi-module projects. Use this 
 
 | Technology | Version | Notes |
 |------------|---------|-------|
-| Quarkus | 3.31.1 | LTS release |
-| Kotlin | 2.3.10 | K2 compiler |
-| JVM | 25 | Target runtime |
-| Gradle | 9.3.1 | Build tool |
+| Quarkus | 4.0.2.1 | Quarkus 4 (requires Gradle >= 9.6) |
+| Kotlin | 2.5.0 | K2 compiler |
+| JVM | 27 | Target runtime |
+| Gradle | 9.9.4 | Build tool |
 | ktlint | 1.5.0 | Code formatting via ktlint-gradle plugin |
 
 ### Gradle Version Catalog
@@ -22,8 +22,8 @@ Standards and patterns for Revet Quarkus/Kotlin multi-module projects. Use this 
 ```toml
 # gradle/libs.versions.toml
 [versions]
-quarkus = "3.31.1"
-kotlin = "2.3.10"
+quarkus = "4.0.2.1"
+kotlin = "2.5.0"
 ktlint = "1.5.0"
 
 [plugins]
@@ -215,10 +215,10 @@ Use this checklist when auditing existing projects:
 - [ ] Root `build.gradle.kts` applies common plugins to subprojects
 
 ### Version Requirements
-- [ ] Quarkus version >= 3.31.1
-- [ ] Kotlin version >= 2.3.10
-- [ ] Gradle version >= 9.3.1
-- [ ] JVM target = 25
+- [ ] Quarkus version >= 4.0.2.1
+- [ ] Kotlin version >= 2.5.0
+- [ ] Gradle version >= 9.9.4
+- [ ] JVM target = 27
 
 ### Core Module
 - [ ] Uses `java-library` plugin
@@ -250,8 +250,8 @@ Create `gradle/libs.versions.toml`:
 mkdir -p gradle
 cat > gradle/libs.versions.toml << 'EOF'
 [versions]
-quarkus = "3.31.1"
-kotlin = "2.3.10"
+quarkus = "4.0.2.1"
+kotlin = "2.5.0"
 ktlint = "1.5.0"
 
 [libraries]
@@ -296,7 +296,7 @@ Update in `gradle/libs.versions.toml`:
 
 ```toml
 [versions]
-quarkus = "3.31.1"
+quarkus = "4.0.2.1"
 ```
 
 Then refresh dependencies:

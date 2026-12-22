@@ -25,7 +25,7 @@ buildscript {
 
 allprojects {
     group = "com.revethq.iam"
-    version = "0.1.22"
+    version = "0.2.0"
 
     repositories {
         mavenCentral()
@@ -47,7 +47,7 @@ subprojects {
 
     configure<JavaPluginExtension> {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(25))
+            languageVersion.set(JavaLanguageVersion.of(27))
         }
         withJavadocJar()
         withSourcesJar()
@@ -55,7 +55,7 @@ subprojects {
 
     configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_27)
         }
     }
 
