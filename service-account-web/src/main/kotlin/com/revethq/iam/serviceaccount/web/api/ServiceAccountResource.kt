@@ -1,5 +1,7 @@
 package com.revethq.iam.serviceaccount.web.api
 
+import com.revethq.iam.permission.discovery.Actions
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import com.revethq.iam.serviceaccount.persistence.service.ServiceAccountService
 import com.revethq.iam.serviceaccount.web.dto.CreateServiceAccountRequest
 import com.revethq.iam.serviceaccount.web.dto.PageResponse
@@ -7,6 +9,7 @@ import com.revethq.iam.serviceaccount.web.dto.ServiceAccountResponse
 import com.revethq.iam.serviceaccount.web.dto.UpdateServiceAccountRequest
 import com.revethq.iam.serviceaccount.web.exception.ServiceAccountNotFoundException
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DELETE
@@ -26,11 +29,16 @@ import java.util.UUID
 @Path("/api/v1/service-accounts")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class ServiceAccountResource {
     @Inject
     lateinit var serviceAccountService: ServiceAccountService
 
     @POST
+    @RequiresPermission(
+        action = Actions.ServiceAccount.CREATE,
+        resource = "urn:revet:iam:{tenantId}:service-account/*",
+    )
     fun createServiceAccount(request: CreateServiceAccountRequest): Response {
         val serviceAccount = request.toDomain()
         val created = serviceAccountService.create(serviceAccount)
@@ -43,6 +51,10 @@ class ServiceAccountResource {
 
     @GET
     @Path("/{id}")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.GET,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     fun getServiceAccount(
         @PathParam("id") id: String,
     ): ServiceAccountResponse {
@@ -54,6 +66,10 @@ class ServiceAccountResource {
     }
 
     @GET
+    @RequiresPermission(
+        action = Actions.ServiceAccount.LIST,
+        resource = "urn:revet:iam:{tenantId}:service-account/*",
+    )
     fun listServiceAccounts(
         @QueryParam("page") @DefaultValue("0") page: Int,
         @QueryParam("size") @DefaultValue("20") size: Int,
@@ -72,6 +88,10 @@ class ServiceAccountResource {
 
     @PUT
     @Path("/{id}")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.UPDATE,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     fun updateServiceAccount(
         @PathParam("id") id: String,
         request: UpdateServiceAccountRequest,
@@ -94,6 +114,10 @@ class ServiceAccountResource {
 
     @DELETE
     @Path("/{id}")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.DELETE,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     fun deleteServiceAccount(
         @PathParam("id") id: String,
     ): Response {

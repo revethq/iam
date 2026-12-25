@@ -23,6 +23,7 @@ revet-core = { module = "com.revethq.core:revet-core-core", version.ref = "revet
 # Quarkus (versions from BOM)
 quarkus-core = { module = "io.quarkus:quarkus-core" }
 quarkus-arc = { module = "io.quarkus:quarkus-arc" }
+quarkus-security = { module = "io.quarkus:quarkus-security" }
 quarkus-hibernate-orm-panache-kotlin = { module = "io.quarkus:quarkus-hibernate-orm-panache-kotlin" }
 quarkus-jdbc-postgresql = { module = "io.quarkus:quarkus-jdbc-postgresql" }
 quarkus-flyway = { module = "io.quarkus:quarkus-flyway" }

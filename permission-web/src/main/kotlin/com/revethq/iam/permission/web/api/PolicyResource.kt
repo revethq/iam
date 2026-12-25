@@ -1,5 +1,6 @@
 package com.revethq.iam.permission.web.api
 
+import com.revethq.iam.permission.discovery.Actions
 import com.revethq.iam.permission.persistence.service.PolicyService
 import com.revethq.iam.permission.service.PolicyAttachmentService
 import com.revethq.iam.permission.web.dto.AttachPolicyRequest
@@ -13,7 +14,9 @@ import com.revethq.iam.permission.web.exception.PolicyAttachmentConflictExceptio
 import com.revethq.iam.permission.web.exception.PolicyAttachmentNotFoundException
 import com.revethq.iam.permission.web.exception.PolicyConflictException
 import com.revethq.iam.permission.web.exception.PolicyNotFoundException
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DELETE
@@ -33,6 +36,7 @@ import java.util.UUID
 @Path("/api/v1/policies")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class PolicyResource {
     @Inject
     lateinit var policyService: PolicyService
@@ -41,6 +45,7 @@ class PolicyResource {
     lateinit var policyAttachmentService: PolicyAttachmentService
 
     @POST
+    @RequiresPermission(action = Actions.Policy.CREATE, resource = "urn:revet:iam:{tenantId}:policy/*")
     fun createPolicy(request: CreatePolicyRequest): Response {
         policyService.findByName(request.name, request.tenantId)?.let {
             throw PolicyConflictException("Policy with name '${request.name}' already exists")
@@ -57,6 +62,7 @@ class PolicyResource {
 
     @GET
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Policy.GET, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun getPolicy(
         @PathParam("id") id: String,
     ): PolicyResponse {
@@ -68,6 +74,7 @@ class PolicyResource {
     }
 
     @GET
+    @RequiresPermission(action = Actions.Policy.LIST, resource = "urn:revet:iam:{tenantId}:policy/*")
     fun listPolicies(
         @QueryParam("startIndex") @DefaultValue("0") startIndex: Int,
         @QueryParam("count") @DefaultValue("100") count: Int,
@@ -84,6 +91,7 @@ class PolicyResource {
 
     @PUT
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Policy.UPDATE, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun updatePolicy(
         @PathParam("id") id: String,
         request: UpdatePolicyRequest,
@@ -108,6 +116,7 @@ class PolicyResource {
 
     @DELETE
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Policy.DELETE, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun deletePolicy(
         @PathParam("id") id: String,
     ): Response {
@@ -120,6 +129,7 @@ class PolicyResource {
 
     @POST
     @Path("/{id}/attachments")
+    @RequiresPermission(action = Actions.Policy.ATTACH, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun attachPolicy(
         @PathParam("id") id: String,
         request: AttachPolicyRequest,
@@ -140,6 +150,7 @@ class PolicyResource {
 
     @DELETE
     @Path("/{id}/attachments/{attachmentId}")
+    @RequiresPermission(action = Actions.Policy.DETACH, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun detachPolicy(
         @PathParam("id") id: String,
         @PathParam("attachmentId") attachmentId: String,
@@ -154,6 +165,7 @@ class PolicyResource {
 
     @GET
     @Path("/{id}/attachments")
+    @RequiresPermission(action = Actions.Policy.LIST_ATTACHMENTS, resource = "urn:revet:iam:{tenantId}:policy/{id}")
     fun listAttachments(
         @PathParam("id") id: String,
     ): PolicyAttachmentListResponse {

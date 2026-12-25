@@ -1,5 +1,7 @@
 package com.revethq.iam.serviceaccount.web.api
 
+import com.revethq.iam.permission.discovery.Actions
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import com.revethq.iam.serviceaccount.persistence.service.ServiceAccountService
 import com.revethq.iam.serviceaccount.web.exception.ServiceAccountNotFoundException
 import com.revethq.iam.user.domain.Profile
@@ -7,6 +9,7 @@ import com.revethq.iam.user.domain.ProfileType
 import com.revethq.iam.user.persistence.entity.ProfileEntity
 import com.revethq.iam.user.persistence.repository.ProfileRepository
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.transaction.Transactional
 import jakarta.ws.rs.Consumes
@@ -24,6 +27,7 @@ import java.util.UUID
 @Path("/api/v1/service-accounts")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class ServiceAccountProfileResource {
     @Inject
     lateinit var serviceAccountService: ServiceAccountService
@@ -33,6 +37,10 @@ class ServiceAccountProfileResource {
 
     @GET
     @Path("/{id}/profile")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.GET_PROFILE,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     fun getProfile(
         @PathParam("id") id: String,
     ): Response {
@@ -52,6 +60,10 @@ class ServiceAccountProfileResource {
 
     @PUT
     @Path("/{id}/profile")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.SET_PROFILE,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     @Transactional
     fun setProfile(
         @PathParam("id") id: String,

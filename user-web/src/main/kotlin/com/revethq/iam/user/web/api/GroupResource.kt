@@ -1,5 +1,7 @@
 package com.revethq.iam.user.web.api
 
+import com.revethq.iam.permission.discovery.Actions
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import com.revethq.iam.user.persistence.service.GroupService
 import com.revethq.iam.user.web.dto.AddMemberRequest
 import com.revethq.iam.user.web.dto.CreateGroupRequest
@@ -10,6 +12,7 @@ import com.revethq.iam.user.web.dto.UpdateGroupRequest
 import com.revethq.iam.user.web.exception.GroupConflictException
 import com.revethq.iam.user.web.exception.GroupNotFoundException
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DELETE
@@ -29,11 +32,13 @@ import java.util.UUID
 @Path("/api/v1/groups")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class GroupResource {
     @Inject
     lateinit var groupService: GroupService
 
     @POST
+    @RequiresPermission(action = Actions.Group.CREATE, resource = "urn:revet:iam:{tenantId}:group/*")
     fun createGroup(request: CreateGroupRequest): Response {
         groupService.findByDisplayName(request.displayName)?.let {
             throw GroupConflictException("Group with displayName '${request.displayName}' already exists")
@@ -50,6 +55,7 @@ class GroupResource {
 
     @GET
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Group.GET, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun getGroup(
         @PathParam("id") id: String,
     ): GroupResponse {
@@ -61,6 +67,7 @@ class GroupResource {
     }
 
     @GET
+    @RequiresPermission(action = Actions.Group.LIST, resource = "urn:revet:iam:{tenantId}:group/*")
     fun listGroups(
         @QueryParam("page") @DefaultValue("0") page: Int,
         @QueryParam("size") @DefaultValue("20") size: Int,
@@ -79,6 +86,7 @@ class GroupResource {
 
     @PUT
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Group.UPDATE, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun updateGroup(
         @PathParam("id") id: String,
         request: UpdateGroupRequest,
@@ -99,6 +107,7 @@ class GroupResource {
 
     @DELETE
     @Path("/{id}")
+    @RequiresPermission(action = Actions.Group.DELETE, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun deleteGroup(
         @PathParam("id") id: String,
     ): Response {
@@ -113,6 +122,7 @@ class GroupResource {
 
     @GET
     @Path("/{id}/members")
+    @RequiresPermission(action = Actions.Group.LIST_MEMBERS, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun getMembers(
         @PathParam("id") id: String,
     ): List<GroupMemberResponse> {
@@ -124,6 +134,7 @@ class GroupResource {
 
     @POST
     @Path("/{id}/members")
+    @RequiresPermission(action = Actions.Group.ADD_MEMBER, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun addMember(
         @PathParam("id") id: String,
         request: AddMemberRequest,
@@ -142,6 +153,7 @@ class GroupResource {
 
     @DELETE
     @Path("/{id}/members/{memberId}")
+    @RequiresPermission(action = Actions.Group.REMOVE_MEMBER, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun removeMember(
         @PathParam("id") id: String,
         @PathParam("memberId") memberId: String,

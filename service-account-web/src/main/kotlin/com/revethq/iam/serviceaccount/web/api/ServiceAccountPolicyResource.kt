@@ -1,11 +1,14 @@
 package com.revethq.iam.serviceaccount.web.api
 
+import com.revethq.iam.permission.discovery.Actions
 import com.revethq.iam.permission.service.PolicyAttachmentService
 import com.revethq.iam.permission.web.dto.AttachedPolicyResponse
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import com.revethq.iam.serviceaccount.persistence.service.ServiceAccountService
 import com.revethq.iam.serviceaccount.web.dto.PageResponse
 import com.revethq.iam.serviceaccount.web.exception.ServiceAccountNotFoundException
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DefaultValue
@@ -21,6 +24,7 @@ import java.util.UUID
 @Path("/api/v1/service-accounts")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class ServiceAccountPolicyResource {
     @Inject
     lateinit var serviceAccountService: ServiceAccountService
@@ -30,6 +34,10 @@ class ServiceAccountPolicyResource {
 
     @GET
     @Path("/{id}/policies")
+    @RequiresPermission(
+        action = Actions.ServiceAccount.LIST_POLICIES,
+        resource = "urn:revet:iam:{tenantId}:service-account/{id}",
+    )
     fun listPoliciesForServiceAccount(
         @PathParam("id") id: String,
         @QueryParam("page") @DefaultValue("0") page: Int,

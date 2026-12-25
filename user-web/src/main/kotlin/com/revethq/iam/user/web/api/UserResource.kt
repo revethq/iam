@@ -1,5 +1,7 @@
 package com.revethq.iam.user.web.api
 
+import com.revethq.iam.permission.discovery.Actions
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import com.revethq.iam.user.persistence.service.UserService
 import com.revethq.iam.user.web.dto.CreateUserRequest
 import com.revethq.iam.user.web.dto.PageResponse
@@ -8,6 +10,7 @@ import com.revethq.iam.user.web.dto.UserResponse
 import com.revethq.iam.user.web.exception.UserConflictException
 import com.revethq.iam.user.web.exception.UserNotFoundException
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DELETE
@@ -28,11 +31,13 @@ import java.util.UUID
 @Path("/api/v1/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class UserResource {
     @Inject
     lateinit var userService: UserService
 
     @POST
+    @RequiresPermission(action = Actions.User.CREATE, resource = "urn:revet:iam:{tenantId}:user/*")
     fun createUser(
         request: CreateUserRequest,
         @HeaderParam("X-Identity-Provider-Id") identityProviderId: UUID?,
@@ -61,6 +66,7 @@ class UserResource {
 
     @GET
     @Path("/{id}")
+    @RequiresPermission(action = Actions.User.GET, resource = "urn:revet:iam:{tenantId}:user/{id}")
     fun getUser(
         @PathParam("id") id: String,
     ): UserResponse {
@@ -72,6 +78,7 @@ class UserResource {
     }
 
     @GET
+    @RequiresPermission(action = Actions.User.LIST, resource = "urn:revet:iam:{tenantId}:user/*")
     fun listUsers(
         @QueryParam("page") @DefaultValue("0") page: Int,
         @QueryParam("size") @DefaultValue("20") size: Int,
@@ -90,6 +97,7 @@ class UserResource {
 
     @PUT
     @Path("/{id}")
+    @RequiresPermission(action = Actions.User.UPDATE, resource = "urn:revet:iam:{tenantId}:user/{id}")
     fun updateUser(
         @PathParam("id") id: String,
         request: UpdateUserRequest,
@@ -111,6 +119,7 @@ class UserResource {
 
     @DELETE
     @Path("/{id}")
+    @RequiresPermission(action = Actions.User.DELETE, resource = "urn:revet:iam:{tenantId}:user/{id}")
     fun deleteUser(
         @PathParam("id") id: String,
     ): Response {

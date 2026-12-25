@@ -1,9 +1,12 @@
 package com.revethq.iam.permission.web.api
 
+import com.revethq.iam.permission.discovery.Actions
 import com.revethq.iam.permission.service.PolicyAttachmentService
 import com.revethq.iam.permission.web.dto.AttachedPolicyResponse
 import com.revethq.iam.permission.web.dto.PageResponse
+import com.revethq.iam.permission.web.filter.RequiresPermission
 import io.quarkus.arc.properties.UnlessBuildProperty
+import io.quarkus.security.Authenticated
 import jakarta.inject.Inject
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.DefaultValue
@@ -18,12 +21,14 @@ import jakarta.ws.rs.core.MediaType
 @Path("/api/v1/groups")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Authenticated
 class GroupPolicyResource {
     @Inject
     lateinit var policyAttachmentService: PolicyAttachmentService
 
     @GET
     @Path("/{id}/policies")
+    @RequiresPermission(action = Actions.Policy.LIST_GROUP_POLICIES, resource = "urn:revet:iam:{tenantId}:group/{id}")
     fun listPoliciesForGroup(
         @PathParam("id") id: String,
         @QueryParam("page") @DefaultValue("0") page: Int,
